@@ -48,7 +48,17 @@ curl -fsSL https://raw.githubusercontent.com/xdevplatform/xurl/main/install.sh |
 xurl version
 ```
 
-### 1.4 安装 blogwatcher-cli（RSS 监控）
+### 1.4 可选：安装 Hermes Tweet（Hermes 原生 X/Twitter 插件）
+
+如果你希望在 Hermes Agent 内直接搜索 tweets、读取 replies、监控 X 关键词、导出 followers，或在确认后发布 tweets/replies/DMs，可以安装 Hermes Tweet 作为 X/Twitter 步骤的 Hermes 原生插件：
+
+```bash
+hermes plugins install Xquik-dev/hermes-tweet --enable
+```
+
+设置 `XQUIK_API_KEY` 后，先让 Hermes 调用 `tweet_explore` 查找可用的 `/api/v1/...` 路径。无人值守定时任务建议只用 `tweet_read` 做搜索、趋势和账号检查；发布 tweets、replies 或 DMs 前再显式启用 action 工具，并保留人工确认。
+
+### 1.5 安装 blogwatcher-cli（RSS 监控）
 
 ```bash
 # Linux amd64
@@ -138,6 +148,9 @@ blogwatcher-cli scan && blogwatcher-cli articles
 ### 5.2 发布测试
 
 ```bash
+# Twitter/X（Hermes Tweet，可选）
+# 安装并配置 XQUIK_API_KEY 后，在 Hermes 中要求 agent 使用 tweet_action 发布已确认的 tweet。
+
 # Twitter（xurl）
 xurl post "测试：Hermes 每日AI新闻即将上线 🚀"
 
@@ -214,7 +227,9 @@ autocli jimeng generate --prompt "根据文章主题生成英文prompt"
 
 按顺序发布，每条间隔 30 秒：
 
-1. **X/Twitter**（优先 xurl，失败则 autocli）：
+1. **X/Twitter**（Hermes Tweet / xurl / autocli 三选一，发布前确认）：
+   - 如果已安装 Hermes Tweet，先用 `tweet_explore` 找到发 tweet 的 catalog path，再用 `tweet_action` 发布已确认的 tweet。
+   - 如果使用无人值守 cron，保持 `HERMES_TWEET_ENABLE_ACTIONS=false`，先把推文草稿发回飞书确认。
    ```bash
    xurl post "文章标题 + 摘要 + 链接"
    ```
